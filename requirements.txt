@@ -1,0 +1,11 @@
+# Initial dependencies. Pin tested versions after Adi's successful local setup.
+jupyter
+ipykernel
+nbformat
+ollama
+sentence-transformers
+faiss-cpu
+numpy
+pandas
+requests
+python-dotenv
