@@ -7,10 +7,10 @@ Source: University of Haifa, Information Retrieval final assignment instructions
 | Requirement | Planned evidence | Status |
 |---|---|---|
 | Team of at most four | Adi, Alina and Ron | Planned |
-| Python Jupyter notebook | Agentic_RAG.ipynb with saved outputs | A01–A03 outputs saved |
+| Python Jupyter notebook | Agentic_RAG.ipynb with saved outputs | A01–A04 outputs saved |
 | First names and surname initials at beginning of each code file | Notebook header with Adi B., Alina P., Ron M. | Verified for current files |
-| Locally processed information, embeddings and vector DB | 18 documents and 18 normalized MiniLM vectors in sections 2–4 | FAISS pending (A04) |
-| LLM for Q&A | Local Ollama model, real RAG answers | Pending |
+| Locally processed information, embeddings and vector DB | 18 documents, normalized MiniLM vectors and reloaded FAISS index in sections 2–5 | Verified locally |
+| LLM for Q&A | Section 5 shows a cited Qwen3 answer and two missing-information examples | Verified locally |
 | Decide when to use RAG vs another API | Tool-selection scenarios and actual traces | Pending |
 | Run tasks with internal/external APIs | At least one real distinct non-RAG API success | Pending |
 | Public code link viewable without download | Verify GitHub notebook while signed out | Pending |

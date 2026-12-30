@@ -67,7 +67,16 @@ Start the local server with `ollama serve` unless already running. In a second t
 
 Open `Agentic_RAG.ipynb` in VS Code and select **.venv/project/bin/python** as the Jupyter kernel. Run section 1. It requests zero GPU layers, checks the model's reported VRAM usage, times an English answer and validates a native tool request against a local currency fixture. The first call may include model loading. A failed assertion means the smoke test has not passed. Run sections 2–4 in order to validate the [travel notes](data/raw/README.md), prepare passages and compute embeddings on CPU. The first run needs access to Hugging Face for the pinned MiniLM weights. Once cached, you can set `HF_HUB_OFFLINE=1` before launching Jupyter to work offline.
 
-Each short document stays intact. Longer documents use a 200-token input limit with up to 24 tokens of overlap. The embedding input adds location and topic while the original passage and attribution remain available separately. Section 4 keeps `chunks` and `embeddings` in memory in matching order. Rerun sections 1–4 after restarting the kernel. FAISS persistence and retrieval are pending in A04.
+Each short document stays intact. Longer documents use a 200-token input limit with up to 24 tokens of overlap. The embedding input adds location and topic while the original passage and attribution remain available separately. Section 4 keeps `chunks` and `embeddings` in memory in matching order. Rerun sections 1–4 after restarting the kernel. Run section 5 to rebuild and verify the [local FAISS files](indexed_data/README.md), then try the baseline with Ollama running.
+
+```python
+hits = retrieve("Which museum in Paris houses the Mona Lisa?", top_k=3)
+result = show_answer("Which museum in Paris houses the Mona Lisa?")
+```
+
+The retrieval tool returns ranked passages with scores, original URLs and access dates. The generation step sends up to three passages scoring at least 0.35 to Qwen. This cutoff is a heuristic for the small English corpus. Qwen can abstain even with a high score. The code validates source IDs against the supplied excerpts, but a valid reference alone cannot guarantee factual correctness. Check answers against the cited passages. FAISS runs single-threaded to avoid OpenMP conflicts on macOS.
+
+The saved CPU run took 96.02 s for the cited Louvre answer and 81.93 s to decline a missing phone number. The unrelated question took 0.63 s. Allow time for generation during demonstrations. These are individual observations on one machine.
 
 ## Repository structure
 
@@ -82,7 +91,7 @@ requirements.txt           # Python dependencies
 .github/workflows/smoke.yml # Lightweight CI: starter validation
 data/raw/                  # Source-attributed travel corpus
 data/sources.csv            # Source inventory
-indexed_data/              # FAISS artifacts once generated
+indexed_data/              # FAISS index, passage mapping and manifest
 outputs/evaluation.csv     # Evaluation records once tests are implemented
 ```
 
