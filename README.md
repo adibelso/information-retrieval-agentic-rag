@@ -65,7 +65,9 @@ python3.11 -m venv .venv/project
 
 Start the local server with `ollama serve` unless already running. In a second terminal, run `ollama pull qwen3:4b` once. If using a project-local Ollama installation, replace `ollama` in both commands with `.cache/ollama/ollama`. Keep the server running while executing the notebook. The default configuration uses the loopback address and requires no API keys. For overrides, copy `.env.example` to `.env` and keep secrets local.
 
-Open `Agentic_RAG.ipynb` in VS Code and select **.venv/project/bin/python** as the Jupyter kernel. Run section 1. It requests zero GPU layers, checks the model's reported VRAM usage, times an English answer and validates a native tool request against a local currency fixture. The first call may include model loading. A failed assertion means the smoke test has not passed. Later sections marked TODO are pending.
+Open `Agentic_RAG.ipynb` in VS Code and select **.venv/project/bin/python** as the Jupyter kernel. Run section 1. It requests zero GPU layers, checks the model's reported VRAM usage, times an English answer and validates a native tool request against a local currency fixture. The first call may include model loading. A failed assertion means the smoke test has not passed. Run sections 2–4 in order to validate the [travel notes](data/raw/README.md), prepare passages and compute embeddings on CPU. The first run needs access to Hugging Face for the pinned MiniLM weights. Once cached, you can set `HF_HUB_OFFLINE=1` before launching Jupyter to work offline.
+
+Each short document stays intact. Longer documents use a 200-token input limit with up to 24 tokens of overlap. The embedding input adds location and topic while the original passage and attribution remain available separately. Section 4 keeps `chunks` and `embeddings` in memory in matching order. Rerun sections 1–4 after restarting the kernel. FAISS persistence and retrieval are pending in A04.
 
 ## Repository structure
 
