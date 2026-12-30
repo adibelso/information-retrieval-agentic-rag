@@ -1,0 +1,68 @@
+{
+  "runtime": "Transformers 4.57.6 | Qwen/Qwen3-4B | Tesla T4 | FP16",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "started_utc": "20261230T131402575816Z",
+  "load_seconds_including_download": 174.82956394,
+  "total_gib": 14.56317138671875,
+  "free_before_load_gib": 14.42950439453125,
+  "load_peak_gib": 7.556163787841797,
+  "free_after_load_gib": 6.73614501953125,
+  "torch": "2.14.1+cu130",
+  "max_input": 2048,
+  "max_output": 192,
+  "enable_thinking": false,
+  "calls": [
+    {
+      "input_tokens": 26,
+      "output_tokens": 8,
+      "generation_s": 10.5784,
+      "peak_allocated_gib": 7.515,
+      "peak_reserved_gib": 7.705,
+      "validated": true,
+      "response_s": 10.6351
+    },
+    {
+      "input_tokens": 188,
+      "output_tokens": 21,
+      "generation_s": 2.2809,
+      "peak_allocated_gib": 7.55,
+      "peak_reserved_gib": 7.738,
+      "validated": true,
+      "response_s": 2.2866
+    },
+    {
+      "input_tokens": 307,
+      "output_tokens": 15,
+      "generation_s": 1.2215,
+      "peak_allocated_gib": 7.662,
+      "peak_reserved_gib": 7.781,
+      "validated": true,
+      "response_s": 1.2252
+    },
+    {
+      "input_tokens": 307,
+      "output_tokens": 15,
+      "generation_s": 0.8616,
+      "peak_allocated_gib": 7.662,
+      "peak_reserved_gib": 7.781,
+      "validated": true,
+      "response_s": 0.8639
+    }
+  ],
+  "smoke": {
+    "capital": "Paris",
+    "validated_tool": {
+      "name": "lookup_currency",
+      "arguments": {
+        "country_code": "FR"
+      }
+    },
+    "fixture_result": "EUR"
+  },
+  "evaluation": {
+    "hit_at_5": 1.0,
+    "passed": 8,
+    "evaluated": 8,
+    "finished_utc": "20261230T131935288397Z"
+  }
+}
