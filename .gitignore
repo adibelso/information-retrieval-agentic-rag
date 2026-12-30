@@ -15,3 +15,8 @@ __pycache__/
 models/
 *.gguf
 *.safetensors
+
+# Colab export and local model caches
+stage1-results*.zip
+.ollama/
+ollama-linux-*.tar.zst

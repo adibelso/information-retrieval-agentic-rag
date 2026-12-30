@@ -3,13 +3,13 @@
 **Application:** Intelligent vacation planning  
 **Team:** Adi B., Alina P., Ron M.<br>
 **Submission:** January 10, 2027 (evening)  
-**Status:** A01–A05 implemented. Two external services verified live. Country data uses a local fallback.
+**Status:** Stage 1 code covers A01–A06. Colab GPU validation and the manual handoff are pending. The complete agent is planned for Stage 3.
 
 ## Objective
 
 Develop a Python-based assistant that compares travel destinations and dates using a locally processed knowledge base and live APIs. Given preferences, budget, interests and nationality, a local LLM chooses tools, checks evidence and produces a sourced recommendation. Initial destinations: Paris, Rome and Barcelona.
 
-## Architecture
+## Planned architecture
 
 ```mermaid
 flowchart TD
@@ -24,7 +24,7 @@ flowchart TD
   V -->|Sufficient evidence| F[Cited recommendation]
 ```
 
-Planned stack: Python 3.11, Jupyter, Ollama Qwen3 4B (CPU; smaller fallback only if validated), sentence-transformers MiniLM, FAISS CPU, requests and pandas. The agent will use native Ollama tool calling and an explicit bounded decision loop. MCP and LangChain are examples in the assignment, not mandatory frameworks.
+The primary target is a free Colab GPU running Ollama Qwen3 4B and MiniLM. FAISS uses the CPU for the small index. Local Python 3.11 on CPU remains available. The agent will use native Ollama tool calling and an explicit bounded decision loop. MCP and LangChain are examples in the assignment, not mandatory frameworks.
 
 ## Track 3 requirements and bonus targets
 
@@ -41,13 +41,25 @@ Planned stack: Python 3.11, Jupyter, Ollama Qwen3 4B (CPU; smaller fallback only
 | Order | Owner | Dates | Responsibility | Branch |
 |---|---|---|---|---|
 | 1 | Adi | Dec 29–31 | Environment, corpus, RAG and supporting tools | dev/adi |
-| 2 | Alina | Jan 1–3 | Core APIs and schemas | feature/alina-external-tools |
-| 3 | Ron | Jan 4–6 | Agent, integration and evaluation | feature/ron-agent |
+| 2 | Alina | Jan 1–3 | Core APIs and schemas | dev/alina |
+| 3 | Ron | Jan 4–6 | Agent, integration and evaluation | dev/ron |
 | Review | All, sequential | Jan 7 | Run all, review and rehearse | main / fix branches |
 
 Only one person edits the shared notebook at a time. Each contributor opens a PR and merges tested changes into main before the next creates their branch from the updated main. Pull latest main before starting; include test evidence, setup notes and known limitations at handoff. No develop branch is needed.
 
-## Local setup (macOS / Linux)
+## Run Stage 1 in Google Colab
+
+Use the single [Agentic_RAG.ipynb](Agentic_RAG.ipynb) notebook. The branch link loads only the version already pushed to GitHub. For unpushed edits, use **File → Upload notebook** in [Colab](https://colab.research.google.com/) and select the same local file.
+
+1. After manually publishing the changes, [open dev/adi in Colab](https://colab.research.google.com/github/adibelso/information-retrieval-agentic-rag/blob/dev/adi/Agentic_RAG.ipynb). Alternatively, open **File → Open notebook → GitHub**, search for `adibelso/information-retrieval-agentic-rag`, select `dev/adi` and choose `Agentic_RAG.ipynb`. Check that section 1 starts with the free GPU setup.
+2. In **Runtime → Change runtime type**, select an available free GPU such as T4. Connect without purchasing compute units. [Free GPU availability varies](https://research.google.com/colaboratory/faq.html). If unavailable, retry later or use the local fallback below.
+3. Run **sections 1–7 only**, in order. Section 1 fetches public data from `DATA_BRANCH`, installs the notebook libraries while retaining Colab's PyTorch, and runs [Ollama](https://docs.ollama.com/linux) on loopback inside the VM. Model downloads can take several minutes. A new VM needs setup again. No external inference service, public tunnel, Drive mount or personal API key is required.
+4. Verify the GPU name, Qwen3 4B, nonzero Ollama VRAM, English answer and native `lookup_currency(FR)` call. Nonzero VRAM shows GPU use, which can be partial. Check section 4 for CUDA embeddings, then check the FAISS reload, citations, missing evidence and public API results. Saved CPU outputs cannot verify GPU execution.
+5. Review the eight rows in section 7. Download `stage1-results.zip` from its last cell or the Colab Files panel under `/content/travel-rag`. Compare its CSV and index files with the repository before replacing anything. Download the executed notebook with **File → Download → Download .ipynb** and review the changes against the same file. Keep one submission notebook. Never commit the ZIP, runtime logs, model weights or secrets.
+
+At handoff, set `DATA_BRANCH` to the active published branch or `main` once merged. The loader takes only the source text, inventory, workplan and evaluation CSV. Section 5 rebuilds the index from raw data in the VM. The committed index and local source documents remain available as reproducibility evidence. Colab files disappear when the VM is released.
+
+## Local CPU fallback (macOS / Linux)
 
 Use Python 3.11 and Ollama. Open a terminal at the repository root. On a fresh checkout, create a dedicated environment. With uv, run
 
@@ -74,9 +86,13 @@ hits = retrieve("Which museum in Paris houses the Mona Lisa?", top_k=3)
 result = show_answer("Which museum in Paris houses the Mona Lisa?")
 ```
 
-The retrieval tool returns ranked passages with scores, original URLs and access dates. The generation step sends up to three passages scoring at least 0.35 to Qwen. This cutoff is a heuristic for the small English corpus. Qwen can abstain even with a high score. The code validates source IDs against the supplied excerpts, but a valid reference alone cannot guarantee factual correctness. Check answers against the cited passages. FAISS runs single-threaded to avoid OpenMP conflicts on macOS.
+The retrieval tool returns ranked passages with scores, original URLs and access dates. The generation step sends up to two passages scoring at least 0.35 to Qwen. A score lead above 0.12 narrows this to one passage. This cutoff is a heuristic for the small English corpus. Qwen can abstain even with a high score. The code validates source IDs against the supplied excerpts, but a valid reference alone cannot guarantee factual correctness. Check answers against the cited passages. FAISS runs single-threaded to avoid OpenMP conflicts on macOS.
 
-The saved CPU run took 96.02 s for the cited Louvre answer and 81.93 s to decline a missing phone number. The unrelated question took 0.63 s. Allow time for generation during demonstrations. These are individual observations on one machine.
+The saved run on 2026-12-30 used Qwen3 4B locally on CPU. All eight Stage 1 checks passed, with Hit@5 of 3/3 on the labeled retrieval questions. The English response took 14.55 s, the native tool request 112.05 s and the repeated cited query 8.43 s after the demo. These single-machine timings do not predict GPU latency. The contact check rejects unsupported phone numbers and email addresses even when a venue matches.
+
+### Model limits and evidence
+
+The baseline requests `think=False`, a 1,024-token context, 96 output tokens for structured answers and 384 for native tool calls. Shorter tool limits truncated valid requests in local experiments. The notebook checks for truncation separately from missing facts. Local Ollama requests time out after 600 seconds. This is a failure bound, not a response time target. Record actual GPU timings before judging latency. The [handoff guide](outputs/README.md) explains the eight tests. Section 1 checks tool execution on a fixed request. Autonomous routing and tool-selection accuracy still require Stage 3.
 
 ## Supporting tools (A05)
 
@@ -106,12 +122,14 @@ requirements.txt           # Python dependencies
 data/raw/                  # Source-attributed travel corpus
 data/sources.csv            # Source inventory
 indexed_data/              # FAISS index, passage mapping and manifest
-outputs/evaluation.csv     # Evaluation records once tests are implemented
+outputs/evaluation.csv     # Stage 1 evaluation records
 ```
 
 The CI smoke test validates notebook structure and Python syntax only. It does not establish that RAG, Ollama or any provider works; live tests must be run on a configured development computer.
 
 ## Submission
+
+The three Stage 1 files were uploaded to the [index folder](https://drive.google.com/drive/folders/1l35Qb7mG8k1__6THL02No8CIyguCGuYe). Public viewer access still needs verification.
 
 Final notebook and saved results must be viewable without download. Publish the actual index artifacts to a public-view cloud folder, and an output folder if outputs are not visible in the notebook. Add both verified links here before submission. Every team member submits the same public links and all team members' ID numbers privately in the assignment text box; never put those IDs in GitHub.
 
