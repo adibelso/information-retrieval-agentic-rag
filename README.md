@@ -3,7 +3,21 @@
 **Application:** Intelligent vacation planning  
 **Team:** Adi B., Alina P., Ron M.<br>
 **Submission:** January 10, 2027 (evening)  
-**Status:** Stage 1 (A01–A06) is prepared for manual validation on a free Colab T4. No GPU results have been recorded. The complete agent is planned for Stage 3.
+**Status:** Sections 1–7 ran on a Colab Tesla T4 on 2026-12-30. All eight Stage 1 cases passed. The final handoff is pending PR review and merge. Agent integration belongs to Stage 3.
+
+## Stage 1 handoff
+
+Start with the [root notebook](Agentic_RAG.ipynb) and [handoff notes](outputs/README.md). See the [GPU evaluation](outputs/evaluation_gpu_20261230T131935288397Z.csv) and [model timings and memory](outputs/gpu_metrics_20261230T131935288397Z.json) for the exact run. Use the root notebook as the single source of truth.
+
+| Check | Observed result |
+|---|---|
+| A01 · Model and tool | Qwen3 4B in FP16 on Tesla T4. Paris answered correctly. The validated tool call requested FR and the fixture returned EUR. |
+| A02–A03 · Data | 18 English notes, 18 normalized MiniLM vectors with 384 dimensions on CUDA |
+| A04 · Retrieval | 3/3 Hit@5. The target was first in each of the three searches. Cited Louvre answer and abstention on missing information. |
+| A05 · Providers | Live Wikipedia and OpenStreetMap results. Spain metadata came from the local EU snapshot. |
+| A06 · Evaluation | 8/8 passed. Median retrieval time was 6.6 ms. The repeated cited query took 0.8701 s end to end. |
+
+The setup commands were converted from IPython shell syntax to standard Python after export to pass the repository syntax check. Repeated installation and transient Colab widget metadata were removed. Saved measurements are from the original run. Inference, retrieval, API and scoring code stayed unchanged.
 
 ## Objective
 
@@ -79,7 +93,7 @@ The wrapper uses the model's tool template and parses up to four tool calls. It 
 
 ### Evidence and compatibility
 
-The original [CPU outputs](outputs/cpu_baseline.md) and [eight CPU rows](outputs/evaluation.csv) are preserved. Their 8/8 pass count and 3/3 Hit@5 predate this migration. There are no verified T4 timings yet. See the [evaluation guide](outputs/README.md). The local dependency list is for a CUDA development environment with compatible PyTorch installed separately. Colab installs its own dependencies. No large model is loaded on the VS Code machine during editing.
+The original [CPU outputs](outputs/cpu_baseline.md) and [eight CPU rows](outputs/evaluation.csv) are preserved. Their 8/8 pass count and 3/3 Hit@5 predate this migration. On the T4, loading including downloads took 174.83 s. The first answer took 10.6351 s and the tool request took 2.2866 s. Peak allocated GPU memory across calls was 7.662 GiB. These individual model calls do not measure multi-step agent latency. See the [evaluation guide](outputs/README.md). The local dependency list is for a CUDA development environment with compatible PyTorch installed separately. Colab installs its own dependencies. No large model is loaded on the VS Code machine during editing.
 
 ## Supporting tools (A05)
 
@@ -91,7 +105,7 @@ Run notebook section 1 for configuration, then section 6. The examples use the s
 | `search_wikipedia("Louvre", limit=3)` | English article titles and links, up to five matches | Live [MediaWiki OpenSearch](https://www.mediawiki.org/wiki/API:Opensearch) |
 | `find_attractions("Paris", "museum", limit=3)` | Paris, Rome or Barcelona. Choose museum, gallery, park or attraction. Up to five unranked features near the center | Live [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL |
 
-The country snapshot uses EU profiles for [France](https://european-union.europa.eu/principles-countries-history/eu-countries/france_en), [Italy](https://european-union.europa.eu/principles-countries-history/eu-countries/italy_en) and [Spain](https://european-union.europa.eu/principles-countries-history/eu-countries/spain_en), checked 2026-12-30. To use [REST Countries v5](https://restcountries.com/) with an existing free key, supply `REST_COUNTRIES_API_KEY` through the runtime environment before section 6. Never paste a key into a saved cell. The historical CPU run used the fallback. Demo responses, missing credentials and provider failures use the labeled snapshot. The authenticated response parser has only been tested with fixtures.
+The country snapshot uses EU profiles for [France](https://european-union.europa.eu/principles-countries-history/eu-countries/france_en), [Italy](https://european-union.europa.eu/principles-countries-history/eu-countries/italy_en) and [Spain](https://european-union.europa.eu/principles-countries-history/eu-countries/spain_en), checked 2026-12-30. To use [REST Countries v5](https://restcountries.com/) with an existing free key, supply `REST_COUNTRIES_API_KEY` through the runtime environment before section 6. Never paste a key into a saved cell. Both measured runs used the fallback. Demo responses, missing credentials and provider failures use the labeled snapshot. The authenticated response parser has only been tested with fixtures.
 
 Each uncached lookup makes at most one request with a 5-second connection timeout and 20-second read timeout. Successful network results retain their original timestamps for 15 minutes in a 64-entry memory cache. Requests include the query and a project identifier. Use public travel queries only. Treat external titles and names as untrusted text.
 
@@ -109,16 +123,19 @@ requirements.txt           # Python dependencies
 data/raw/                  # Source-attributed travel corpus
 data/sources.csv            # Source inventory
 indexed_data/              # FAISS index, passage mapping and manifest
-outputs/evaluation.csv     # Stage 1 evaluation records
+indexed_data/colab/        # Verified Colab export
+outputs/evaluation.csv     # Original CPU evaluation
+outputs/evaluation_gpu_*.csv # Eight T4 cases
+outputs/gpu_metrics_*.json # Model and memory measurements
 ```
 
 The CI smoke test validates notebook structure and Python syntax only. It does not establish that RAG, GPU inference or any provider works; live tests must be run on a configured development computer.
 
 ## Submission
 
-The three Stage 1 files were uploaded to the [index folder](https://drive.google.com/drive/folders/1l35Qb7mG8k1__6THL02No8CIyguCGuYe). Public viewer access still needs verification.
+The original Stage 1 index, mapping and manifest are in the [index folder](https://drive.google.com/drive/folders/1l35Qb7mG8k1__6THL02No8CIyguCGuYe). Anyone with the link has viewer access. The three hashes match the root files in `indexed_data/`. The [T4 export](indexed_data/colab/) is preserved separately.
 
-Final notebook and saved results must be viewable without download. Publish the actual index artifacts to a public-view cloud folder, and an output folder if outputs are not visible in the notebook. Add both verified links here before submission. Every team member submits the same public links and all team members' ID numbers privately in the assignment text box; never put those IDs in GitHub.
+Final notebook and saved results must be viewable without download. Recheck public links after the final merge. Share an additional output folder only if results are missing from the notebook. Every team member submits the same public links and all team members' ID numbers privately in the assignment text box; never put those IDs in GitHub.
 
 The demonstration must be about 10 minutes, in one of the last two classes. Show the RAG type and information at the start, then code highlights, real output, and evidence of both bonus targets.
 

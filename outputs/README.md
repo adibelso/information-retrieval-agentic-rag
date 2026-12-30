@@ -2,7 +2,9 @@
 
 Run sections 1–7 in a fresh free T4 session using the [Colab guide](../README.md#run-stage-1-in-google-colab). Verify Qwen3 4B placement on CUDA, load time and native tool arguments before running the rest. Network access is needed for public data, model downloads and live APIs.
 
-The [CPU transcript](cpu_baseline.md) and [CPU CSV](evaluation.csv) preserve previous measurements. Section 7 writes a separate `evaluation_gpu_<timestamp>.csv` and `gpu_metrics_<timestamp>.json`. Export them before the VM disconnects. A missing GPU file means the direct GPU run has not been recorded here.
+The [CPU transcript](cpu_baseline.md) and [CPU CSV](evaluation.csv) preserve previous measurements. Section 7 writes a separate `evaluation_gpu_<timestamp>.csv` and `gpu_metrics_<timestamp>.json`. Export them before the VM disconnects. The [T4 cases](evaluation_gpu_20261230T131935288397Z.csv) and [timings](gpu_metrics_20261230T131935288397Z.json) match the saved notebook on 2026-12-30. The run used Transformers 4.57.6, PyTorch 2.14.1+cu130, FAISS 1.16.1 and Qwen3 4B in FP16. All eight cases passed. The phone-number test returned before model generation because no contact evidence was available.
+
+After the handoff PR merges, use the root `Agentic_RAG.ipynb` from the latest remote `main`. Check the setup cell first in a fresh Colab session. It now uses standard Python subprocess calls for installation and GPU detection. The T4 run predates this syntax-only setup change. Set `DATA_BRANCH` to `main` until `dev/alina` is published.
 
 ## Checking the run
 
