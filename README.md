@@ -1,9 +1,9 @@
 # Information Retrieval — Track 3: Agentic RAG
 
 **Application:** Intelligent vacation planning  
-**Team:** Adi B., Alina P., Ron [surname initial to confirm]  
+**Team:** Adi B., Alina P., Ron M.<br>
 **Submission:** January 10, 2027 (evening)  
-**Status:** Starter repository — implementation and live evaluation pending.
+**Status:** Stage 1 in progress. The notebook starts with a live CPU and tool-calling check.
 
 ## Objective
 
@@ -40,29 +40,32 @@ Planned stack: Python 3.11, Jupyter, Ollama Qwen3 4B (CPU; smaller fallback only
 
 | Order | Owner | Dates | Responsibility | Branch |
 |---|---|---|---|---|
-| 1 | Adi | Dec 29–31 | Environment, corpus, RAG and supporting tools | feature/adi-rag-and-data |
+| 1 | Adi | Dec 29–31 | Environment, corpus, RAG and supporting tools | dev/adi |
 | 2 | Alina | Jan 1–3 | Core APIs and schemas | feature/alina-external-tools |
 | 3 | Ron | Jan 4–6 | Agent, integration and evaluation | feature/ron-agent |
 | Review | All, sequential | Jan 7 | Run all, review and rehearse | main / fix branches |
 
-Only one person edits the shared notebook at a time. Adi uploads this starter to main, creates her branch and starts implementation. Each contributor opens a PR and merges tested changes into main before the next creates their branch from the updated main. Pull latest main before starting; include test evidence, setup notes and known limitations at handoff. No develop branch is needed.
+Only one person edits the shared notebook at a time. Each contributor opens a PR and merges tested changes into main before the next creates their branch from the updated main. Pull latest main before starting; include test evidence, setup notes and known limitations at handoff. No develop branch is needed.
 
 ## Local setup (macOS / Linux)
 
-Install Python 3.11, VS Code with Python and Jupyter extensions, and Ollama. The commands below assume the repository is already cloned and the terminal is in its root:
+Use Python 3.11 and Ollama. Open a terminal at the repository root. On a fresh checkout, create a dedicated environment. With uv, run
 
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-cp .env.example .env
-ollama pull qwen3:4b
+uv venv --python 3.11 .venv/project
+uv pip install --python .venv/project/bin/python -r requirements.txt
 ```
 
-Start Ollama if it is not already running (e.g. launch the Ollama app or run `ollama serve` in a separate terminal). Put your own Ticketmaster developer API key in the local .env file when available. Never commit the .env file. Install no paid service or GPU dependency. The initial requirements list is deliberately not pinned to untested versions; after the first successful environment run, record tested versions.
+Alternatively use the standard Python environment tools on a fresh checkout.
 
-Open `Agentic_RAG.ipynb` in VS Code and choose the .venv Python kernel. Run the starter setup cells. For the optional live model smoke test, set RUN_OLLAMA_SMOKE = True in the notebook. The remaining sections are TODOs for the assigned contributors, not a finished system.
+```bash
+python3.11 -m venv .venv/project
+.venv/project/bin/python -m pip install -r requirements.txt
+```
+
+Start the local server with `ollama serve` unless already running. In a second terminal, run `ollama pull qwen3:4b` once. If using a project-local Ollama installation, replace `ollama` in both commands with `.cache/ollama/ollama`. Keep the server running while executing the notebook. The default configuration uses the loopback address and requires no API keys. For overrides, copy `.env.example` to `.env` and keep secrets local.
+
+Open `Agentic_RAG.ipynb` in VS Code and select **.venv/project/bin/python** as the Jupyter kernel. Run section 1. It requests zero GPU layers, checks the model's reported VRAM usage, times an English answer and validates a native tool request against a local currency fixture. The first call may include model loading. A failed assertion means the smoke test has not passed. Later sections marked TODO are pending.
 
 ## Repository structure
 
@@ -71,7 +74,7 @@ Agentic_RAG.ipynb          # Single notebook: implementation, tests, outputs
 README.md                  # Overview and run guide
 workplan.md                # Tasks, schedule and handoffs
 REQUIREMENTS_CHECKLIST.md  # Assignment and bonus evidence
-requirements.txt           # Initial Python dependencies
+requirements.txt           # Python dependencies
 .env.example               # Non-secret configuration template
 .gitignore                 # Excludes local environments and secrets
 .github/workflows/smoke.yml # Lightweight CI: starter validation

@@ -7,8 +7,8 @@ Source: University of Haifa, Information Retrieval final assignment instructions
 | Requirement | Planned evidence | Status |
 |---|---|---|
 | Team of at most four | Adi, Alina and Ron | Planned |
-| Python Jupyter notebook | Agentic_RAG.ipynb with saved outputs | Starter only |
-| First names and surname initials at beginning of each code file | Notebook header; confirm Ron's initial | Pending |
+| Python Jupyter notebook | Agentic_RAG.ipynb with saved outputs | A01 outputs saved |
+| First names and surname initials at beginning of each code file | Notebook header with Adi B., Alina P., Ron M. | Verified for current files |
 | Locally processed information, embeddings and vector DB | Source corpus, chunking, MiniLM, generated FAISS index | Pending |
 | LLM for Q&A | Local Ollama model, real RAG answers | Pending |
 | Decide when to use RAG vs another API | Tool-selection scenarios and actual traces | Pending |
@@ -35,4 +35,4 @@ Source: University of Haifa, Information Retrieval final assignment instructions
 - [ ] No secrets, personal IDs, model weights or restricted data published.
 - [ ] All links and model/provider limitations documented.
 
-The starter does not implement the system or claim any bonus has been earned.
+Section 1 verifies local CPU inference and a native tool request with a fixed test fixture. It provides no evidence of external API integration or autonomous planning.

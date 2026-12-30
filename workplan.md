@@ -301,7 +301,7 @@ All executable project implementation and tests are kept in the single notebook.
 11. Evaluation, Results and Limitations
 12. Conclusion
 
-At the top of the notebook and every additional code file, include the first names and first letters of last names: Adi B., Alina P., Ron [initial]. Confirm Ron's initial before submission.
+At the top of the notebook and every additional code file, include the first names and first letters of last names: Adi B., Alina P., Ron M.
 
 ## 10. Test and Evaluation Plan
 
@@ -372,7 +372,7 @@ Project: Information Retrieval — Agentic RAG (Vacation Planning)
 Team Members and ID Numbers:
 Adi B. — [ID]
 Alina P. — [ID]
-Ron [initial] — [ID]
+Ron M. — [ID]
 
 Public GitHub repository: [URL]
 Public indexed-data folder: [URL]

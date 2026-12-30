@@ -14,7 +14,7 @@ jobs:
       - name: Validate starter files and notebook Python syntax
         run: |
           python - <<'PYCODE'
-          # Adi B., Alina P., Ron [surname initial to confirm]
+          # Adi B., Alina P., Ron M.
           import ast, json
           from pathlib import Path
           required = ['README.md', 'workplan.md', 'REQUIREMENTS_CHECKLIST.md',
