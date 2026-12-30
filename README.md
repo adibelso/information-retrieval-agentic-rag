@@ -3,7 +3,7 @@
 **Application:** Intelligent vacation planning  
 **Team:** Adi B., Alina P., Ron M.<br>
 **Submission:** January 10, 2027 (evening)  
-**Status:** Stage 1 in progress. The notebook starts with a live CPU and tool-calling check.
+**Status:** A01–A05 implemented. Two external services verified live. Country data uses a local fallback.
 
 ## Objective
 
@@ -33,7 +33,7 @@ Planned stack: Python 3.11, Jupyter, Ollama Qwen3 4B (CPU; smaller fallback only
 - Implement logic deciding when to retrieve and when to call another API.
 - Bonus 1: demonstrate autonomous multi-step decisions, result-dependent replanning and validation.
 - Bonus 2: demonstrate at least two working APIs besides RAG.
-- Planned integrations: Ticketmaster, Nager.Date, Frankfurter, GOV.UK Content API, Open-Meteo, REST Countries, MediaWiki and OpenStreetMap Overpass. Free availability and functionality must be verified during implementation.
+- Planned integrations: Ticketmaster, Nager.Date, Frankfurter, GOV.UK Content API, Open-Meteo, REST Countries, MediaWiki and OpenStreetMap Overpass. See section 6 for tested providers. Core integrations remain pending.
 - See [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md) for submission evidence and [workplan.md](workplan.md) for the complete 18-task plan.
 
 ## Sequential team workflow
@@ -77,6 +77,20 @@ result = show_answer("Which museum in Paris houses the Mona Lisa?")
 The retrieval tool returns ranked passages with scores, original URLs and access dates. The generation step sends up to three passages scoring at least 0.35 to Qwen. This cutoff is a heuristic for the small English corpus. Qwen can abstain even with a high score. The code validates source IDs against the supplied excerpts, but a valid reference alone cannot guarantee factual correctness. Check answers against the cited passages. FAISS runs single-threaded to avoid OpenMP conflicts on macOS.
 
 The saved CPU run took 96.02 s for the cited Louvre answer and 81.93 s to decline a missing phone number. The unrelated question took 0.63 s. Allow time for generation during demonstrations. These are individual observations on one machine.
+
+## Supporting tools (A05)
+
+Run notebook section 1 for configuration, then section 6. The examples use the shared fields `ok`, `data`, `source_url`, `retrieved_at`, `error`, `limitations` and a provider label. Check the provider before counting live calls. The UTC timestamp on a local result records lookup time.
+
+| Call | Scope | Saved run |
+|---|---|---|
+| `get_country_info("FR")` | FR, IT or ES. Country, capital and currency codes | Local EU snapshot |
+| `search_wikipedia("Louvre", limit=3)` | English article titles and links, up to five matches | Live [MediaWiki OpenSearch](https://www.mediawiki.org/wiki/API:Opensearch) |
+| `find_attractions("Paris", "museum", limit=3)` | Paris, Rome or Barcelona. Choose museum, gallery, park or attraction. Up to five unranked features near the center | Live [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL |
+
+The country snapshot uses EU profiles for [France](https://european-union.europa.eu/principles-countries-history/eu-countries/france_en), [Italy](https://european-union.europa.eu/principles-countries-history/eu-countries/italy_en) and [Spain](https://european-union.europa.eu/principles-countries-history/eu-countries/spain_en), checked 2026-12-30. To use [REST Countries v5](https://restcountries.com/) with an existing free key, set `REST_COUNTRIES_API_KEY` in the local `.env` and restart the kernel. No personal key was available for the saved run. Demo responses, missing credentials and provider failures use the labeled snapshot. The authenticated response parser has only been tested with fixtures.
+
+Each uncached lookup makes at most one request with a 5-second connection timeout and 20-second read timeout. Successful network results retain their original timestamps for 15 minutes in a 64-entry memory cache. Requests include the query and a project identifier. Use public travel queries only. Treat external titles and names as untrusted text.
 
 ## Repository structure
 
