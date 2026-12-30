@@ -6,14 +6,14 @@
 **Submission deadline:** Sunday, January 10, 2027 (evening)  
 **Internal completion target:** January 7, 2027  
 **Workflow:** Sequential development — Adi → Alina → Ron; use main and one active feature branch at a time (no develop branch).  
-**Development:** GitHub + VS Code + one Python Jupyter Notebook  
-**LLM:** Local Ollama on CPU only — no GPU or paid LLM API  
+**Development:** GitHub, Google Colab and one Python Jupyter notebook<br>
+**LLM:** Qwen3 4B through Ollama on a free Colab GPU, with local CPU fallback<br>
 **Target service cost:** 0 ILS  
 **Project language:** English only, including code, comments, notebooks, commits, documentation, test cases, prompts, output and presentation.
 
 ---
 
-**Starter status:** planned implementation only. No API integration, index, model test or bonus is claimed complete yet. See [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md) for evidence required by the assignment.
+**Stage 1 status:** A01–A06 code is in the notebook. The local CPU run passed eight Stage 1 checks, including two live APIs. The native tool smoke test also passed. GPU tests and manual release checks are pending. See [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md) for evidence required by the assignment.
 
 ## 1. Project Objective
 
@@ -54,25 +54,25 @@ The assistant does not predict future exchange rates, wars or geopolitical devel
 
 A web UI, model fine-tuning, paid hosting and cross-track bonus work are not required. The two explicit Track 3 bonuses take priority. Additional API integrations are useful for the project but do not guarantee additional marks beyond the stated bonus.
 
-## 3. Technology Stack — Free, CPU-Only
+## 3. Technology stack and runtime policy
 
 | Component | Technology | Execution |
 |---|---|---|
 | Source control | Git + GitHub Free | GitHub |
-| Development environment | VS Code + Jupyter | Personal computer |
-| Python | Python 3.11; initial dependency list is unpinned until tested, then freeze tested versions | Local CPU |
-| LLM runtime | Ollama | Local CPU |
-| Primary LLM | Qwen3 4B | Local CPU |
-| Fallback LLM | Qwen3 1.7B, only if tool-call tests pass | Local CPU |
-| Embeddings | sentence-transformers/all-MiniLM-L6-v2 | Local CPU |
-| Vector index | FAISS CPU, normalized embeddings + inner product | Local CPU |
-| Chunking | Python paragraph/token splitting with overlap | Local CPU |
-| Agent | Python + Ollama native tool calling | Local CPU |
-| HTTP client | requests | Local CPU |
-| Testing and evaluation | unittest/assert, pandas | Local CPU |
-| Data/index sharing | Google Drive free storage quota | Cloud storage |
+| Development environment | Google Colab or VS Code with Jupyter | Free GPU or local fallback |
+| Python | Colab runtime with existing CUDA PyTorch, or Python 3.11 locally | Notebook |
+| LLM runtime | Ollama on loopback, private to the runtime | Free Colab GPU or local CPU |
+| Primary LLM | Qwen3 4B, native tools, thinking disabled by request | GPU first |
+| Fallback LLM | Qwen3 1.7B only by explicit selection after quality and tool checks | Optional local fallback |
+| Embeddings | sentence-transformers/all-MiniLM-L6-v2 | CUDA on Colab, CPU locally |
+| Vector index | FAISS CPU, normalized vectors and inner product | Rebuilt by the team in the runtime |
+| Chunking | Python paragraph and token splitting with overlap | Notebook |
+| Agent | Python and Ollama native tool calling | Stage 3 |
+| HTTP client | requests | Notebook |
+| Evaluation | Assertions, measured wall time and CSV | Notebook |
+| Data sharing | Google Drive free storage | Public viewer access required |
 
-Ollama and embedding-model weights are downloaded once on each machine and are not committed to GitHub. Test model loading, memory use, response time and real tool calling before implementing the rest of the project. Limit context length and retrieved chunks to control CPU latency. The 1.7B model is a fallback, not a guaranteed equivalent. If neither model passes on a particular computer, use another team member's existing CPU machine for the final demonstration and record the limitation. No paid compute, subscriptions, GPU services or pay-as-you-go API accounts.
+Use the [Colab instructions](README.md#run-stage-1-in-google-colab). No paid API, subscription, purchased compute units or paid GPU runtime. When a free GPU is unavailable, retry later or run locally. Keep model weights outside Git. Record device, model, load state, measured response times, answer correctness and native tool results. A fixed tool request cannot establish autonomous tool selection. Stage 3 must measure routing and demonstrate result-dependent replanning.
 
 ### External API Inventory
 
@@ -177,9 +177,9 @@ Only one team member edits the shared notebook at a time. Each person starts fro
 
 | Stage | Dates | Owner | Branch | Handoff |
 |---|---|---|---|---|
-| Stage 1 | Dec 29–31 | Adi | feature/adi-rag-and-data | Local environment, RAG, supporting data tools |
-| Stage 2 | Jan 1–3 | Alina | feature/alina-external-tools | Tested core external APIs and schemas |
-| Stage 3 | Jan 4–6 | Ron | feature/ron-agent | Complete autonomous agent and integration |
+| Stage 1 | Dec 29–31 | Adi | dev/adi | Colab setup, CPU fallback, RAG, supporting data tools |
+| Stage 2 | Jan 1–3 | Alina | dev/alina | Tested core external APIs and schemas |
+| Stage 3 | Jan 4–6 | Ron | dev/ron | Complete autonomous agent and integration |
 | Final review | Jan 7 | All, sequential edits | main / fix branches | Full run, presentation rehearsal and release |
 | Buffer | Jan 8–9 | Assigned as needed | fix/... | Critical fixes only |
 | Submission | Jan 10 (evening) | Each member | main | Identical public links |
@@ -189,11 +189,13 @@ Only one team member edits the shared notebook at a time. Each person starts fro
 - Adi creates the public repository and adds Alina and Ron as collaborators.
 - Create GitHub Issues for all 18 tasks, with owner, acceptance criteria and milestone.
 - Pull main; create the assigned branch; complete tasks; test; commit; push; open a Pull Request; merge to main.
-- Only create the next feature branch after the previous PR is merged into main. Each handoff includes test results, instructions, interface changes, known limitations and next actions.
+- Start work on the next branch only after the previous PR is merged into main. Each handoff includes test results, instructions, interface changes, known limitations and next actions.
 - The next person confirms receipt and reruns completed sections before starting.
 - Keep notebook outputs focused to reduce merge conflicts and file size.
 - Four meaningful commits per person are a planning target, not a reason to manufacture commits or unnecessary code.
 - No concurrent edits to the shared notebook, secrets, personal IDs, model weights, virtual environments or large caches in the repository.
+
+The serial branch order is `dev/adi` → `dev/alina` → `dev/ron`. Each starts from the latest merged `main`. The active contributor sets the Colab data branch accordingly.
 
 ## 6. Stage 1 — Adi: RAG, Dataset and Supporting Tools
 
@@ -201,7 +203,7 @@ Only one team member edits the shared notebook at a time. Each person starts fro
 
 | ID | Task | Acceptance criteria | Hours |
 |---|---|---|---:|
-| A01 | Create repository and test CPU-only Ollama | Public repository, collaborators, notebook, requirements, .gitignore; local model returns an English answer and successfully calls a test tool; record CPU latency | 1.5 |
+| A01 | Create repository and test Ollama on a free GPU with CPU fallback | Public repository, collaborators, notebook, requirements, .gitignore; local model returns an English answer and successfully calls a test tool; verify device usage and record latency | 1.5 |
 | A02 | Collect and document travel corpus | 15–24 English documents covering three initial destinations, special events, seasonal travel, attractions and cost estimates; document IDs, source URLs, dates, permitted reuse | 2 |
 | A03 | Implement preprocessing, chunking and embeddings | Cleaned text, stable chunk IDs, approximate 150–200-token chunks, small overlap, local normalized embeddings | 1.5 |
 | A04 | Build, save and load FAISS; implement baseline RAG | Local FAISS index and mapping, top-k retrieval, cited baseline answer, missing-information handling; saved index reproduced from raw corpus | 2 |
@@ -210,7 +212,7 @@ Only one team member edits the shared notebook at a time. Each person starts fro
 | | **Total** | | **10** |
 
 Planned commits:
-1. Initialize English notebook and CPU-only development environment
+1. Initialize English notebook and Colab environment and local fallback
 2. Build and preprocess the travel knowledge base
 3. Implement local FAISS retrieval and baseline RAG
 4. Add supporting data tools, tests and index handoff
@@ -245,11 +247,11 @@ Planned commits:
 
 | ID | Task | Acceptance criteria | Hours |
 |---|---|---|---:|
-| C01 | Accept handoff and connect local Ollama | All completed functions callable by the local model; reproduce the CPU smoke test | 1 |
+| C01 | Accept handoff and connect local Ollama | All completed functions callable by the local model; reproduce the native tool and device smoke test | 1 |
 | C02 | Implement dynamic tool selection | RAG-only, API-only, combined calls and clarification; tool schema validation; no fixed call sequence | 2 |
 | C03 | Develop multi-step planning and replanning | Model inspects results and changes next tool or candidate; bounded loop; retries/alternative action; no fabricated outputs | 2 |
 | C04 | Implement candidate filtering and comparison | Deterministic advisory gate, ranking by user preferences, event dates, budget evidence and weather; unknown information labeled; cited response and tool trace | 2 |
-| C05 | Evaluate end-to-end | Eight integrated scenarios, aggregated results from all 24 planned tests, retrieval/tool/task metrics and CPU timings | 2 |
+| C05 | Evaluate end-to-end | Eight integrated scenarios, aggregated results from all 24 planned tests, retrieval/tool/task metrics and runtime timings | 2 |
 | C06 | Finalize notebook and README | Restart and Run All (with configuration), saved outputs, submission links, demo scenarios, limitations and PR merge | 1 |
 | | **Total** | | **10** |
 
@@ -289,7 +291,7 @@ All executable project implementation and tests are kept in the single notebook.
 ### Notebook Structure
 
 1. Title, Team Members, Selected Track and Dataset
-2. Environment Setup and CPU Model Smoke Test
+2. Free GPU Setup and Local CPU Fallback
 3. Corpus and Source Documentation
 4. Data Preprocessing and Chunking
 5. Local Embeddings and FAISS Index
@@ -301,7 +303,7 @@ All executable project implementation and tests are kept in the single notebook.
 11. Evaluation, Results and Limitations
 12. Conclusion
 
-At the top of the notebook and every additional code file, include the first names and first letters of last names: Adi B., Alina P., Ron [initial]. Confirm Ron's initial before submission.
+At the top of the notebook and every additional code file, include the first names and first letters of last names: Adi B., Alina P., Ron M.
 
 ## 10. Test and Evaluation Plan
 
@@ -330,7 +332,7 @@ Target 24 distinct test cases: eight owned by each member. Include unit tests, r
 - Tool Selection Accuracy: scenarios with the correct acceptable tool set / all relevant agent scenarios; separately record correct sequencing where required.
 - Task Success Rate: scenarios meeting the pre-defined expected outcome / all evaluated agent scenarios.
 - Advisory Gate Pass Rate: test cases correctly blocking or flagging restricted/unknown destinations / all advisory test cases.
-- Latency: median seconds per query and per LLM turn, with CPU/model configuration and cold/warm run distinction.
+- Latency: median seconds per query and per LLM turn, with runtime and model configuration and cold/warm run distinction.
 - Tool execution trace: requested tool, validated arguments, result status, source and next action, without hidden model reasoning or credentials.
 
 Record expected result, actual result, pass/fail and notes. Do not fabricate evaluation numbers. At least two distinct external APIs must succeed live and at least one multi-step example must demonstrate result-dependent action selection for bonus evidence.
@@ -343,7 +345,7 @@ Record expected result, actual result, pass/fail and notes. Do not fabricate eva
 | 3:20–6:40 | Alina | Event, holiday, currency, weather and official travel-advice integrations; tool contracts and errors |
 | 6:40–10:00 | Ron | Live result-dependent agent demonstration, alternative recommendation, metrics, limitations and bonus evidence |
 
-Schedule one of the last two class sessions. Rehearse on January 7 using an existing CPU computer, signed-in/configured API access where needed and a fully executed notebook. If live internet fails, show timestamped authentic saved traces. Video submission is only permitted with special instructor approval.
+Schedule one of the last two class sessions. Rehearse on January 7 using a free Colab GPU or the local fallback, signed-in/configured API access where needed and a fully executed notebook. If live internet fails, show timestamped authentic saved traces. Video submission is only permitted with special instructor approval.
 
 ## 12. Submission Checklist
 
@@ -372,7 +374,7 @@ Project: Information Retrieval — Agentic RAG (Vacation Planning)
 Team Members and ID Numbers:
 Adi B. — [ID]
 Alina P. — [ID]
-Ron [initial] — [ID]
+Ron M. — [ID]
 
 Public GitHub repository: [URL]
 Public indexed-data folder: [URL]
@@ -391,5 +393,5 @@ Do not publish student ID numbers in GitHub, public notebooks, public folders or
 | Ron | Autonomous agent, integration and evaluation | 6 | 10 | 4 | 8 | 3:20 |
 | **Total** | | **18** | **30** | **12** | **24** | **10:00** |
 
-Allow another 1–2 hours per person for rehearsal and critical fixes. Estimates are planning targets, not measured work or a guaranteed grade. Prioritize the mandatory RAG workflow, two working external APIs, real autonomous multi-step decisions, accessible submission artifacts and reliable CPU performance before optional enhancements.
+Allow another 1–2 hours per person for rehearsal and critical fixes. Estimates are planning targets, not measured work or a guaranteed grade. Prioritize the mandatory RAG workflow, two working external APIs, real autonomous multi-step decisions, accessible submission artifacts and measured response times before optional enhancements.
 
