@@ -7,12 +7,12 @@ Source: University of Haifa, Information Retrieval final assignment instructions
 | Requirement | Planned evidence | Status |
 |---|---|---|
 | Team of at most four | Adi, Alina and Ron | Planned |
-| Python Jupyter notebook | Agentic_RAG.ipynb with saved outputs | A01–A06 CPU outputs saved, Colab execution pending |
+| Python Jupyter notebook | Agentic_RAG.ipynb with saved outputs | Historical CPU outputs archived, direct GPU run pending |
 | First names and surname initials at beginning of each code file | Notebook header with Adi B., Alina P., Ron M. | Verified for current files |
-| Locally processed information, embeddings and vector DB | 18 documents, normalized MiniLM vectors and reloaded FAISS index in sections 2–5 | Verified locally |
-| LLM for Q&A | Section 5 shows a cited Qwen3 answer and two missing-information examples | Verified locally |
+| Locally processed information, embeddings and vector DB | 18 documents, normalized MiniLM vectors and reloaded FAISS index in sections 2–5 | Historical CPU run verified, GPU rerun pending |
+| LLM for Q&A | Section 5 shows a cited Qwen3 answer and two missing-information examples | Historical CPU run verified, GPU rerun pending |
 | Decide when to use RAG vs another API | Tool-selection scenarios and actual traces | Pending |
-| Run tasks with internal/external APIs | Section 6 shows live Wikipedia and Overpass calls | Verified standalone, agent integration pending |
+| Run tasks with internal/external APIs | Section 6 shows live Wikipedia and Overpass calls | Historical standalone calls verified, integration pending |
 | Public code link viewable without download | Verify GitHub notebook while signed out | Pending |
 | Public indexed-data cloud folder | Three files uploaded to [Drive](https://drive.google.com/drive/folders/1l35Qb7mG8k1__6THL02No8CIyguCGuYe) | Public access pending verification |
 | Public outputs link if not shown in notebook | Saved outputs or shared cloud folder | Pending |
@@ -31,15 +31,15 @@ Source: University of Haifa, Information Retrieval final assignment instructions
 - [ ] 18 tasks (A01–A06, B01–B06, C01–C06) tracked.
 - [ ] 24 test cases with real pass/fail and clearly labeled mocks.
 - [ ] 12 meaningful commits as a target, not an artificial quota.
-- [ ] Complete notebook runs top to bottom on a free Colab GPU. Preserve the local CPU fallback.
+- [ ] Complete notebook runs top to bottom on a free Colab GPU. Keep historical CPU results and GPU measurements separate.
 - [ ] No secrets, personal IDs, model weights or restricted data published.
 - [ ] All links and model/provider limitations documented.
 
 ## Stage 1 checks before handoff
 
-- [ ] Run sections 1–7 on a free Colab GPU. Record Qwen3 4B, VRAM usage, English answer, native tool request and timings. Keep cold starts distinct from warm inference.
-- [x] Local CPU run on 2026-12-30 passed [eight Stage 1 checks](outputs/evaluation.csv). Retrieval Hit@5 was 3/3.
-- [ ] Review all eight Colab rows, preserve failures and verify the downloaded index and CSV before updating shared files.
+- [ ] Run sections 1–7 on a free T4. Verify FP16 CUDA placement, memory before and after loading, peak allocation, thinking disabled, English response and schema-validated tool arguments. Measure load, generation and full request times separately.
+- [x] Historical [CPU run](outputs/cpu_baseline.md) on 2026-12-30 passed [eight Stage 1 checks](outputs/evaluation.csv). Retrieval Hit@5 was 3/3.
+- [ ] Verify the cited answer, abstention and Hit@5. Review all eight timestamped GPU rows, preserve failures and verify the downloaded index and CSV before updating shared files.
 - [ ] Verify public read-only access to all three Drive files while signed out. Confirm collaborators, review the PR and complete the manual handoff.
 
 The serial order is Adi (`dev/adi`), Alina (`dev/alina`), then Ron (`dev/ron`). The section 1 fixture checks native tool calling only. Section 6 provides standalone API evidence. Both bonus targets still need the integrated demonstration.
