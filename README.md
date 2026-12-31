@@ -3,7 +3,21 @@
 **Application:** Intelligent vacation planning  
 **Team:** Adi B., Alina P., Ron M.<br>
 **Submission:** January 10, 2027 (evening)  
-**Status:** Stage 1 code covers A01–A06. Colab GPU validation and the manual handoff are pending. The complete agent is planned for Stage 3.
+**Status:** Sections 1–7 ran on a Colab Tesla T4 on 2026-12-30. All eight Stage 1 cases passed. The final handoff is pending PR review and merge. Agent integration belongs to Stage 3.
+
+## Stage 1 handoff
+
+Start with the [root notebook](Agentic_RAG.ipynb) and [handoff notes](outputs/README.md). See the [GPU evaluation](outputs/evaluation_gpu_20261230T131935288397Z.csv) and [model timings and memory](outputs/gpu_metrics_20261230T131935288397Z.json) for the exact run. Use the root notebook as the single source of truth.
+
+| Check | Observed result |
+|---|---|
+| A01 · Model and tool | Qwen3 4B in FP16 on Tesla T4. Paris answered correctly. The validated tool call requested FR and the fixture returned EUR. |
+| A02–A03 · Data | 18 English notes, 18 normalized MiniLM vectors with 384 dimensions on CUDA |
+| A04 · Retrieval | 3/3 Hit@5. The target was first in each of the three searches. Cited Louvre answer and abstention on missing information. |
+| A05 · Providers | Live Wikipedia and OpenStreetMap results. Spain metadata came from the local EU snapshot. |
+| A06 · Evaluation | 8/8 passed. Median retrieval time was 6.6 ms. The repeated cited query took 0.8701 s end to end. |
+
+The setup commands were converted from IPython shell syntax to standard Python after export to pass the repository syntax check. Repeated installation and transient Colab widget metadata were removed. Saved measurements are from the original run. Inference, retrieval, API and scoring code stayed unchanged.
 
 ## Objective
 
@@ -13,7 +27,7 @@ Develop a Python-based assistant that compares travel destinations and dates usi
 
 ```mermaid
 flowchart TD
-  U[Travel question] --> A[Ollama agent]
+  U[Travel question] --> A[Qwen3 agent]
   A --> T{Select next action}
   T --> R[Local FAISS retrieval]
   T --> X[External APIs]
@@ -24,7 +38,7 @@ flowchart TD
   V -->|Sufficient evidence| F[Cited recommendation]
 ```
 
-The primary target is a free Colab GPU running Ollama Qwen3 4B and MiniLM. FAISS uses the CPU for the small index. Local Python 3.11 on CPU remains available. The agent will use native Ollama tool calling and an explicit bounded decision loop. MCP and LangChain are examples in the assignment, not mandatory frameworks.
+[Qwen3 4B](https://huggingface.co/Qwen/Qwen3-4B) runs directly through Hugging Face Transformers in the notebook process. MiniLM computes CUDA embeddings and FAISS CPU searches the small local index. The bounded agent loop and multi-step routing remain Stage 3 work.
 
 ## Track 3 requirements and bonus targets
 
@@ -49,50 +63,37 @@ Only one person edits the shared notebook at a time. Each contributor opens a PR
 
 ## Run Stage 1 in Google Colab
 
-Use the single [Agentic_RAG.ipynb](Agentic_RAG.ipynb) notebook. The branch link loads only the version already pushed to GitHub. For unpushed edits, use **File → Upload notebook** in [Colab](https://colab.research.google.com/) and select the same local file.
+Edit the single [Agentic_RAG.ipynb](Agentic_RAG.ipynb) in VS Code. Run it in a fresh Colab session. The checked-in code needs no temporary local files, server process, personal key, Drive mount or paid endpoint.
 
-1. After manually publishing the changes, [open dev/adi in Colab](https://colab.research.google.com/github/adibelso/information-retrieval-agentic-rag/blob/dev/adi/Agentic_RAG.ipynb). Alternatively, open **File → Open notebook → GitHub**, search for `adibelso/information-retrieval-agentic-rag`, select `dev/adi` and choose `Agentic_RAG.ipynb`. Check that section 1 starts with the free GPU setup.
-2. In **Runtime → Change runtime type**, select an available free GPU such as T4. Connect without purchasing compute units. [Free GPU availability varies](https://research.google.com/colaboratory/faq.html). If unavailable, retry later or use the local fallback below.
-3. Run **sections 1–7 only**, in order. Section 1 fetches public data from `DATA_BRANCH`, installs the notebook libraries while retaining Colab's PyTorch, and runs [Ollama](https://docs.ollama.com/linux) on loopback inside the VM. Model downloads can take several minutes. A new VM needs setup again. No external inference service, public tunnel, Drive mount or personal API key is required.
-4. Verify the GPU name, Qwen3 4B, nonzero Ollama VRAM, English answer and native `lookup_currency(FR)` call. Nonzero VRAM shows GPU use, which can be partial. Check section 4 for CUDA embeddings, then check the FAISS reload, citations, missing evidence and public API results. Saved CPU outputs cannot verify GPU execution.
-5. Review the eight rows in section 7. Download `stage1-results.zip` from its last cell or the Colab Files panel under `/content/travel-rag`. Compare its CSV and index files with the repository before replacing anything. Download the executed notebook with **File → Download → Download .ipynb** and review the changes against the same file. Keep one submission notebook. Never commit the ZIP, runtime logs, model weights or secrets.
+1. **Before pushing**, open [Colab](https://colab.research.google.com/), select **File → Upload notebook** and choose the local `Agentic_RAG.ipynb`. After a manual push, [open dev/adi in Colab](https://colab.research.google.com/github/adibelso/information-retrieval-agentic-rag/blob/dev/adi/Agentic_RAG.ipynb) or select that branch in the GitHub tab. The first section should say **Direct Qwen3 4B inference**.
+2. Use **Runtime → Change runtime type → T4 GPU**. Use only the free allocation. If no free GPU is available, retry later. [Colab hardware availability varies](https://research.google.com/colaboratory/faq.html). Do not purchase compute units.
+3. Run section 1 first. The notebook installs libraries while preserving the runtime CUDA build of PyTorch. It extracts only project inputs from public GitHub branch `dev/adi`. At later handoffs, set `DATA_BRANCH` to the relevant published branch. If Colab requests a restart after installation, restart and rerun section 1. Verify the device name, memory headroom, FP16 CUDA placement, a short English answer and the validated `lookup_currency` request for France.
+4. Run sections 2–7 in order. Check the 18 English source notes, MiniLM embeddings, FAISS reload, cited Louvre answer, abstention examples and provider results. Review all eight A06 rows including any failures. Stop before section 8.
+5. Save the executed version of the same notebook via **File → Download → Download .ipynb**. Inspect `stage1-results-<timestamp>.zip` downloaded by section 7 or retrieve it from `/content/travel-rag`. The archive contains separate GPU measurements and the three rebuilt index artifacts. Review the results before replacing any shared index. The VM and its model cache are temporary.
 
-At handoff, set `DATA_BRANCH` to the active published branch or `main` once merged. The loader takes only the source text, inventory, workplan and evaluation CSV. Section 5 rebuilds the index from raw data in the VM. The committed index and local source documents remain available as reproducibility evidence. Colab files disappear when the VM is released.
+### T4 memory and latency
 
-## Local CPU fallback (macOS / Linux)
+The pinned [weight index](https://huggingface.co/Qwen/Qwen3-4B/blob/1cfa9a7208912126459214e8b04321603b3df60c/model.safetensors.index.json) reports 8,044,936,192 bytes. FP16 uses approximately 7.49 GiB for weights. With [36 layers, eight KV heads and head dimension 128](https://huggingface.co/Qwen/Qwen3-4B/blob/1cfa9a7208912126459214e8b04321603b3df60c/config.json), a batch of one at 2,240 total tokens needs about 0.31 GiB of KV cache. A 3 GiB working margin brings the planning threshold to 10.80 GiB free. This is an estimate. Section 1 checks actual available memory before loading and refuses CPU offload. Restart a fresh GPU runtime if it reports insufficient memory.
 
-Use Python 3.11 and Ollama. Open a terminal at the repository root. On a fresh checkout, create a dedicated environment. With uv, run
+Qwen uses SDPA, cached generation and `enable_thinking=False`. Inputs are capped at 2,048 tokens including the rendered template, tool schemas and evidence. Responses default to 128 new tokens with a 192-token ceiling. Excessive prompts and incomplete generations fail explicitly. The run records model and tokenizer load time including uncached downloads, generation-only time, end-to-end model call time, token counts and peak PyTorch GPU memory separately. The evaluation CSV measures the entire task including retrieval or network access.
 
-```bash
-uv venv --python 3.11 .venv/project
-uv pip install --python .venv/project/bin/python -r requirements.txt
-```
+### Interface for Alina and Ron
 
-Alternatively use the standard Python environment tools on a fresh checkout.
+Use `local_chat(messages, tools=None, *, response_schema=None, max_new_tokens=128)`. Provide either a list of function schemas or a JSON response schema. A response has three fields.
 
-```bash
-python3.11 -m venv .venv/project
-.venv/project/bin/python -m pip install -r requirements.txt
-```
+| Field | Use |
+|---|---|
+| `message` | Append this assistant dictionary to chat history. `content` contains text. Each `tool_calls` entry has `function.name` and a validated `function.arguments` dictionary. |
+| `parsed` | Validated JSON when a response schema was requested, otherwise `None`. |
+| `metrics` | Token counts, request and generation seconds, and peak allocated and reserved GiB. |
 
-Start the local server with `ollama serve` unless already running. In a second terminal, run `ollama pull qwen3:4b` once. If using a project-local Ollama installation, replace `ollama` in both commands with `.cache/ollama/ollama`. Keep the server running while executing the notebook. The default configuration uses the loopback address and requires no API keys. For overrides, copy `.env.example` to `.env` and keep secrets local.
+The wrapper uses the model's tool template and parses up to four tool calls. It never executes model text. Reject malformed output, unknown tools, invalid arguments and truncation. Catch `ValueError`, `jsonschema.ValidationError` and `RuntimeError` before any dispatch. Pass tool results back with role `tool` and JSON string content. Stage 1 validates one fixed tool request. It does not measure autonomous selection accuracy.
 
-Open `Agentic_RAG.ipynb` in VS Code and select **.venv/project/bin/python** as the Jupyter kernel. Run section 1. It requests zero GPU layers, checks the model's reported VRAM usage, times an English answer and validates a native tool request against a local currency fixture. The first call may include model loading. A failed assertion means the smoke test has not passed. Run sections 2–4 in order to validate the [travel notes](data/raw/README.md), prepare passages and compute embeddings on CPU. The first run needs access to Hugging Face for the pinned MiniLM weights. Once cached, you can set `HF_HUB_OFFLINE=1` before launching Jupyter to work offline.
+`retrieve(query, top_k=5)` returns cosine-ranked passages and provenance. The RAG prompt uses up to two passages scoring at least 0.35. A lead above 0.12 narrows this to one. These are heuristics. `answer_rag(question)` returns an answer, status and sources. Verify citations against the text. Missing evidence and malformed generation are distinct outcomes.
 
-Each short document stays intact. Longer documents use a 200-token input limit with up to 24 tokens of overlap. The embedding input adds location and topic while the original passage and attribution remain available separately. Section 4 keeps `chunks` and `embeddings` in memory in matching order. Rerun sections 1–4 after restarting the kernel. Run section 5 to rebuild and verify the [local FAISS files](indexed_data/README.md), then try the baseline with Ollama running.
+### Evidence and compatibility
 
-```python
-hits = retrieve("Which museum in Paris houses the Mona Lisa?", top_k=3)
-result = show_answer("Which museum in Paris houses the Mona Lisa?")
-```
-
-The retrieval tool returns ranked passages with scores, original URLs and access dates. The generation step sends up to two passages scoring at least 0.35 to Qwen. A score lead above 0.12 narrows this to one passage. This cutoff is a heuristic for the small English corpus. Qwen can abstain even with a high score. The code validates source IDs against the supplied excerpts, but a valid reference alone cannot guarantee factual correctness. Check answers against the cited passages. FAISS runs single-threaded to avoid OpenMP conflicts on macOS.
-
-The saved run on 2026-12-30 used Qwen3 4B locally on CPU. All eight Stage 1 checks passed, with Hit@5 of 3/3 on the labeled retrieval questions. The English response took 14.55 s, the native tool request 112.05 s and the repeated cited query 8.43 s after the demo. These single-machine timings do not predict GPU latency. The contact check rejects unsupported phone numbers and email addresses even when a venue matches.
-
-### Model limits and evidence
-
-The baseline requests `think=False`, a 1,024-token context, 96 output tokens for structured answers and 384 for native tool calls. Shorter tool limits truncated valid requests in local experiments. The notebook checks for truncation separately from missing facts. Local Ollama requests time out after 600 seconds. This is a failure bound, not a response time target. Record actual GPU timings before judging latency. The [handoff guide](outputs/README.md) explains the eight tests. Section 1 checks tool execution on a fixed request. Autonomous routing and tool-selection accuracy still require Stage 3.
+The original [CPU outputs](outputs/cpu_baseline.md) and [eight CPU rows](outputs/evaluation.csv) are preserved. Their 8/8 pass count and 3/3 Hit@5 predate this migration. On the T4, loading including downloads took 174.83 s. The first answer took 10.6351 s and the tool request took 2.2866 s. Peak allocated GPU memory across calls was 7.662 GiB. These individual model calls do not measure multi-step agent latency. See the [evaluation guide](outputs/README.md). The local dependency list is for a CUDA development environment with compatible PyTorch installed separately. Colab installs its own dependencies. No large model is loaded on the VS Code machine during editing.
 
 ## Supporting tools (A05)
 
@@ -104,7 +105,7 @@ Run notebook section 1 for configuration, then section 6. The examples use the s
 | `search_wikipedia("Louvre", limit=3)` | English article titles and links, up to five matches | Live [MediaWiki OpenSearch](https://www.mediawiki.org/wiki/API:Opensearch) |
 | `find_attractions("Paris", "museum", limit=3)` | Paris, Rome or Barcelona. Choose museum, gallery, park or attraction. Up to five unranked features near the center | Live [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL |
 
-The country snapshot uses EU profiles for [France](https://european-union.europa.eu/principles-countries-history/eu-countries/france_en), [Italy](https://european-union.europa.eu/principles-countries-history/eu-countries/italy_en) and [Spain](https://european-union.europa.eu/principles-countries-history/eu-countries/spain_en), checked 2026-12-30. To use [REST Countries v5](https://restcountries.com/) with an existing free key, set `REST_COUNTRIES_API_KEY` in the local `.env` and restart the kernel. No personal key was available for the saved run. Demo responses, missing credentials and provider failures use the labeled snapshot. The authenticated response parser has only been tested with fixtures.
+The country snapshot uses EU profiles for [France](https://european-union.europa.eu/principles-countries-history/eu-countries/france_en), [Italy](https://european-union.europa.eu/principles-countries-history/eu-countries/italy_en) and [Spain](https://european-union.europa.eu/principles-countries-history/eu-countries/spain_en), checked 2026-12-30. To use [REST Countries v5](https://restcountries.com/) with an existing free key, supply `REST_COUNTRIES_API_KEY` through the runtime environment before section 6. Never paste a key into a saved cell. Both measured runs used the fallback. Demo responses, missing credentials and provider failures use the labeled snapshot. The authenticated response parser has only been tested with fixtures.
 
 Each uncached lookup makes at most one request with a 5-second connection timeout and 20-second read timeout. Successful network results retain their original timestamps for 15 minutes in a 64-entry memory cache. Requests include the query and a project identifier. Use public travel queries only. Treat external titles and names as untrusted text.
 
@@ -122,16 +123,19 @@ requirements.txt           # Python dependencies
 data/raw/                  # Source-attributed travel corpus
 data/sources.csv            # Source inventory
 indexed_data/              # FAISS index, passage mapping and manifest
-outputs/evaluation.csv     # Stage 1 evaluation records
+indexed_data/colab/        # Verified Colab export
+outputs/evaluation.csv     # Original CPU evaluation
+outputs/evaluation_gpu_*.csv # Eight T4 cases
+outputs/gpu_metrics_*.json # Model and memory measurements
 ```
 
-The CI smoke test validates notebook structure and Python syntax only. It does not establish that RAG, Ollama or any provider works; live tests must be run on a configured development computer.
+The CI smoke test validates notebook structure and Python syntax only. It does not establish that RAG, GPU inference or any provider works; live tests must be run on a configured development computer.
 
 ## Submission
 
-The three Stage 1 files were uploaded to the [index folder](https://drive.google.com/drive/folders/1l35Qb7mG8k1__6THL02No8CIyguCGuYe). Public viewer access still needs verification.
+The original Stage 1 index, mapping and manifest are in the [index folder](https://drive.google.com/drive/folders/1l35Qb7mG8k1__6THL02No8CIyguCGuYe). Anyone with the link has viewer access. The three hashes match the root files in `indexed_data/`. The [T4 export](indexed_data/colab/) is preserved separately.
 
-Final notebook and saved results must be viewable without download. Publish the actual index artifacts to a public-view cloud folder, and an output folder if outputs are not visible in the notebook. Add both verified links here before submission. Every team member submits the same public links and all team members' ID numbers privately in the assignment text box; never put those IDs in GitHub.
+Final notebook and saved results must be viewable without download. Recheck public links after the final merge. Share an additional output folder only if results are missing from the notebook. Every team member submits the same public links and all team members' ID numbers privately in the assignment text box; never put those IDs in GitHub.
 
 The demonstration must be about 10 minutes, in one of the last two classes. Show the RAG type and information at the start, then code highlights, real output, and evidence of both bonus targets.
 

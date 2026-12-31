@@ -1,11 +1,14 @@
-# Direct dependencies for Python 3.11 on CPU
-jupyter==1.1.1
-ipykernel==7.4.0
-nbformat==5.11.1
-ollama==0.6.5
-sentence-transformers==6.3.0
-faiss-cpu==1.16.1
-numpy==2.4.6
-pandas==3.1.2
-requests==2.34.2
-python-dotenv==1.2.5
+# CUDA development environment. Install the matching CUDA build of PyTorch first.
+# Colab uses its existing PyTorch and installs the runtime packages in section 1.
+jupyter
+ipykernel
+nbformat>=5
+transformers==4.57.6
+accelerate>=1.0,<2
+sentence-transformers==5.1.2
+jsonschema>=4.18,<5
+faiss-cpu>=1.9,<2
+numpy
+pandas
+requests
+python-dotenv
