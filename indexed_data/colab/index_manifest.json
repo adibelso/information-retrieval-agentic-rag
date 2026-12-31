@@ -1,0 +1,15 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "dimensions": 384,
+  "count": 18,
+  "metric": "inner product on unit vectors",
+  "faiss_version": "1.16.1",
+  "max_tokens": 200,
+  "overlap": 24,
+  "attribution": "Adapted from Wikivoyage contributors under CC BY-SA 4.0. See each row for source and license.",
+  "sha256": {
+    "index.faiss": "62619b9a1d8f82a1aa5e9612d1147847187a13551ca65d4c5ada2a8524e8117e",
+    "chunks.jsonl": "36282fedfc29468acfc78dacc7e5f85efdbd4a15a22eba7cba578d34cac2df9c"
+  }
+}

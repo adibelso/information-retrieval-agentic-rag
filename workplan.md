@@ -13,7 +13,7 @@
 
 ---
 
-**Stage 1 status:** A01–A06 code is in the notebook. The historical CPU run passed eight Stage 1 checks, including two live APIs. The native tool smoke test also passed. GPU tests and manual release checks are pending. See [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md) for evidence required by the assignment.
+**Stage 1 status:** A01–A06 code is in the notebook. The CPU baseline and the 2026-12-30 Tesla T4 run both passed eight Stage 1 checks. Native tool calling, two live API lookups and the shared index were verified. Manual PR checks and handoff remain. See [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md) for evidence required by the assignment.
 
 ## 1. Project Objective
 
@@ -76,6 +76,8 @@ Use the [Colab instructions](README.md#run-stage-1-in-google-colab). No paid API
 ### Stage 1 GPU acceptance
 
 Run the same notebook through section 7. Check CUDA headroom before loading, then verify all Qwen weights are on the GPU. Compare model load, generation and full task latency separately. Test the English answer, native tool schema and arguments, cited retrieval, missing evidence and all eight evaluation cases. Keep the CPU baseline unchanged. Save timestamped GPU files and report failures. A01–A06 do not implement the B or C stages.
+
+The [GPU evaluation](outputs/evaluation_gpu_20261230T131935288397Z.csv) show 3/3 retrieval Hit@5, 2/2 RAG checks and 3/3 supporting tool checks. Wikipedia and Overpass were live. Country metadata used the approved local fallback. The [model timings and memory](outputs/gpu_metrics_20261230T131935288397Z.json) separate the 174.83 s load from the 10.6351 s first answer and 2.2866 s tool call. These checks do not measure autonomous tool selection.
 
 ### External API Inventory
 
@@ -220,7 +222,7 @@ Planned commits:
 3. Implement local FAISS retrieval and baseline RAG
 4. Add supporting data tools, tests and index handoff
 
-**Handoff to Alina:** runnable notebook through the RAG and supporting tools, common result format, source data, reproducible local index, Drive link, tested dependency versions and written setup instructions.
+**Handoff to Alina** — Review the [Stage 1 evidence and instructions](outputs/README.md). The root notebook contains sections 1–7 with T4 outputs. The public Drive snapshot matches the original index. The Colab export is in `indexed_data/colab/`. After Actions passes and the handoff PR merges, confirm that `main` contains only the root notebook. Alina can then start `dev/alina` from the updated remote main, verify the setup and rerun sections 1–7 before B01.
 
 ## 7. Stage 2 — Alina: Core External API Integrations
 

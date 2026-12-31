@@ -6,16 +6,16 @@ Source: University of Haifa, Information Retrieval final assignment instructions
 
 | Requirement | Planned evidence | Status |
 |---|---|---|
-| Team of at most four | Adi, Alina and Ron | Planned |
-| Python Jupyter notebook | Agentic_RAG.ipynb with saved outputs | Historical CPU outputs archived, direct GPU run pending |
+| Team of at most four | Adi, Alina and Ron | Three members |
+| Python Jupyter notebook | Agentic_RAG.ipynb with saved outputs | T4 outputs saved in sections 1–7, CPU baseline archived |
 | First names and surname initials at beginning of each code file | Notebook header with Adi B., Alina P., Ron M. | Verified for current files |
-| Locally processed information, embeddings and vector DB | 18 documents, normalized MiniLM vectors and reloaded FAISS index in sections 2–5 | Historical CPU run verified, GPU rerun pending |
-| LLM for Q&A | Section 5 shows a cited Qwen3 answer and two missing-information examples | Historical CPU run verified, GPU rerun pending |
+| Locally processed information, embeddings and vector DB | 18 documents, normalized MiniLM vectors and reloaded FAISS index in sections 2–5 | Verified in saved CPU and T4 runs |
+| LLM for Q&A | Section 5 shows a cited Qwen3 answer and two missing-information examples | Verified in saved CPU and T4 runs |
 | Decide when to use RAG vs another API | Tool-selection scenarios and actual traces | Pending |
-| Run tasks with internal/external APIs | Section 6 shows live Wikipedia and Overpass calls | Historical standalone calls verified, integration pending |
+| Run tasks with internal/external APIs | Section 6 shows live Wikipedia and Overpass calls | Standalone live calls verified on T4, agent integration pending |
 | Public code link viewable without download | Verify GitHub notebook while signed out | Pending |
-| Public indexed-data cloud folder | Three files uploaded to [Drive](https://drive.google.com/drive/folders/1l35Qb7mG8k1__6THL02No8CIyguCGuYe) | Public access pending verification |
-| Public outputs link if not shown in notebook | Saved outputs or shared cloud folder | Pending |
+| Public indexed-data cloud folder | Three files uploaded to [Drive](https://drive.google.com/drive/folders/1l35Qb7mG8k1__6THL02No8CIyguCGuYe) | Public viewer permission and all three file hashes verified |
+| Public outputs link if not shown in notebook | Stage 1 outputs saved in notebook | Recheck final notebook after merge |
 | All members submit identical links and IDs privately | Verify each member's assignment text box | Pending |
 | Deadline January 10 evening | Final submission | Pending |
 | 10-minute class presentation | Rehearse and schedule one of last two classes; video only with approval | Pending |
@@ -37,9 +37,10 @@ Source: University of Haifa, Information Retrieval final assignment instructions
 
 ## Stage 1 checks before handoff
 
-- [ ] Run sections 1–7 on a free T4. Verify FP16 CUDA placement, memory before and after loading, peak allocation, thinking disabled, English response and schema-validated tool arguments. Measure load, generation and full request times separately.
+- [x] The 2026-12-30 Tesla T4 run used FP16, disabled thinking, answered the English question and requested `lookup_currency(FR)`. See [model timings and memory](outputs/gpu_metrics_20261230T131935288397Z.json).
 - [x] Historical [CPU run](outputs/cpu_baseline.md) on 2026-12-30 passed [eight Stage 1 checks](outputs/evaluation.csv). Retrieval Hit@5 was 3/3.
-- [ ] Verify the cited answer, abstention and Hit@5. Review all eight timestamped GPU rows, preserve failures and verify the downloaded index and CSV before updating shared files.
-- [ ] Verify public read-only access to all three Drive files while signed out. Confirm collaborators, review the PR and complete the manual handoff.
+- [x] Reviewed the [GPU evaluation](outputs/evaluation_gpu_20261230T131935288397Z.csv) against the notebook. All eight cases passed, including 3/3 Hit@5, a cited answer and abstention. Verified the T4 index and mapping.
+- [x] Confirmed link-based reader access and anonymous visibility of all three filenames in Drive. The files match the original index, mapping and manifest.
+- [ ] Confirm collaborator access, rerun GitHub Actions after pushing, verify a single root notebook on main, review and merge the PR, and confirm handoff.
 
-The serial order is Adi (`dev/adi`), Alina (`dev/alina`), then Ron (`dev/ron`). The section 1 fixture checks native tool calling only. Section 6 provides standalone API evidence. Both bonus targets still need the integrated demonstration.
+The serial order is Adi (`dev/adi`), Alina (`dev/alina`), then Ron (`dev/ron`). The section 1 fixture checks native tool calling only. Section 6 provides standalone API evidence. Sections 6 and 7 provide evidence for the additional API target. Both bonus targets still need the integrated demonstration.
