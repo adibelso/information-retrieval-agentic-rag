@@ -13,7 +13,7 @@
 
 ---
 
-**Stage 1 status:** A01–A06 code is in the notebook. The CPU baseline and the 2026-12-30 Tesla T4 run both passed eight Stage 1 checks. Native tool calling, two live API lookups and the shared index were verified. Manual PR checks and handoff remain. See [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md) for evidence required by the assignment.
+**Stage 1 status:** A01–A06 code is in the notebook. The CPU baseline and the 2026-12-30 Tesla T4 run both passed eight Stage 1 checks. Native tool calling, two live API lookups and the shared index were verified. PR #3 merged. Collaborator access and Alina’s rerun still need confirmation. See [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md) for evidence required by the assignment.
 
 ## 1. Project Objective
 
@@ -222,7 +222,7 @@ Planned commits:
 3. Implement local FAISS retrieval and baseline RAG
 4. Add supporting data tools, tests and index handoff
 
-**Handoff to Alina** — Review the [Stage 1 evidence and instructions](outputs/README.md). The root notebook contains sections 1–7 with T4 outputs. The public Drive snapshot matches the original index. The Colab export is in `indexed_data/colab/`. After Actions passes and the handoff PR merges, confirm that `main` contains only the root notebook. Alina can then start `dev/alina` from the updated remote main, verify the setup and rerun sections 1–7 before B01.
+**Handoff to Alina** — Review the [Stage 1 evidence and instructions](outputs/README.md). The root notebook contains sections 1–7 with T4 outputs. The public Drive snapshot matches the original index. The Colab export is in `indexed_data/colab/`. Before starting B01, confirm that `main` contains only the root notebook. Alina can then start `dev/alina` from the updated remote main, verify the setup and rerun sections 1–7 before B01.
 
 ## 7. Stage 2 — Alina: Core External API Integrations
 

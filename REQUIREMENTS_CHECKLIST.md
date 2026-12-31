@@ -41,6 +41,9 @@ Source: University of Haifa, Information Retrieval final assignment instructions
 - [x] Historical [CPU run](outputs/cpu_baseline.md) on 2026-12-30 passed [eight Stage 1 checks](outputs/evaluation.csv). Retrieval Hit@5 was 3/3.
 - [x] Reviewed the [GPU evaluation](outputs/evaluation_gpu_20261230T131935288397Z.csv) against the notebook. All eight cases passed, including 3/3 Hit@5, a cited answer and abstention. Verified the T4 index and mapping.
 - [x] Confirmed link-based reader access and anonymous visibility of all three filenames in Drive. The files match the original index, mapping and manifest.
-- [ ] Confirm collaborator access, rerun GitHub Actions after pushing, verify a single root notebook on main, review and merge the PR, and confirm handoff.
+- [x] [PR #3](https://github.com/adibelso/information-retrieval-agentic-rag/pull/3) merged into `main`. [GitHub Actions passed](https://github.com/adibelso/information-retrieval-agentic-rag/actions/runs/52913414198) at `491002b`.
+- [ ] Confirm that Alina and Ron have write access.
+- [ ] Verify that the cleanup passes CI and only the root notebook remains on remote `main`. Revision `491002b` still contains the older Colab copy under `adi/`.
+- [ ] Have Alina confirm receipt and rerun sections 1–7 in a fresh T4 session. Compare all eight cases with the [handoff notes](outputs/README.md).
 
 The serial order is Adi (`dev/adi`), Alina (`dev/alina`), then Ron (`dev/ron`). The section 1 fixture checks native tool calling only. Section 6 provides standalone API evidence. Sections 6 and 7 provide evidence for the additional API target. Both bonus targets still need the integrated demonstration.

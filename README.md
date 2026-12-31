@@ -3,7 +3,7 @@
 **Application:** Intelligent vacation planning  
 **Team:** Adi B., Alina P., Ron M.<br>
 **Submission:** January 10, 2027 (evening)  
-**Status:** Sections 1–7 ran on a Colab Tesla T4 on 2026-12-30. All eight Stage 1 cases passed. The final handoff is pending PR review and merge. Agent integration belongs to Stage 3.
+**Status:** Sections 1–7 ran on a Colab Tesla T4 on 2026-12-30. All eight Stage 1 cases passed. [PR #3](https://github.com/adibelso/information-retrieval-agentic-rag/pull/3) merged into `main`. See the [handoff checklist](REQUIREMENTS_CHECKLIST.md#stage-1-checks-before-handoff) for remaining checks. Agent integration belongs to Stage 3.
 
 ## Stage 1 handoff
 
@@ -65,9 +65,9 @@ Only one person edits the shared notebook at a time. Each contributor opens a PR
 
 Edit the single [Agentic_RAG.ipynb](Agentic_RAG.ipynb) in VS Code. Run it in a fresh Colab session. The checked-in code needs no temporary local files, server process, personal key, Drive mount or paid endpoint.
 
-1. **Before pushing**, open [Colab](https://colab.research.google.com/), select **File → Upload notebook** and choose the local `Agentic_RAG.ipynb`. After a manual push, [open dev/adi in Colab](https://colab.research.google.com/github/adibelso/information-retrieval-agentic-rag/blob/dev/adi/Agentic_RAG.ipynb) or select that branch in the GitHub tab. The first section should say **Direct Qwen3 4B inference**.
+1. [Open the root notebook from main in Colab](https://colab.research.google.com/github/adibelso/information-retrieval-agentic-rag/blob/main/Agentic_RAG.ipynb). To test local changes, upload the root `Agentic_RAG.ipynb` using **File → Upload notebook**. The first section should say **Direct Qwen3 4B inference**.
 2. Use **Runtime → Change runtime type → T4 GPU**. Use only the free allocation. If no free GPU is available, retry later. [Colab hardware availability varies](https://research.google.com/colaboratory/faq.html). Do not purchase compute units.
-3. Run section 1 first. The notebook installs libraries while preserving the runtime CUDA build of PyTorch. It extracts only project inputs from public GitHub branch `dev/adi`. At later handoffs, set `DATA_BRANCH` to the relevant published branch. If Colab requests a restart after installation, restart and rerun section 1. Verify the device name, memory headroom, FP16 CUDA placement, a short English answer and the validated `lookup_currency` request for France.
+3. Run section 1 first. The notebook installs libraries while preserving the runtime CUDA build of PyTorch. Set `DATA_BRANCH` to `main` for the merged inputs. Use a published feature branch when testing changed inputs. If Colab requests a restart after installation, restart and rerun section 1. Verify the device name, memory headroom, FP16 CUDA placement, a short English answer and the validated `lookup_currency` request for France.
 4. Run sections 2–7 in order. Check the 18 English source notes, MiniLM embeddings, FAISS reload, cited Louvre answer, abstention examples and provider results. Review all eight A06 rows including any failures. Stop before section 8.
 5. Save the executed version of the same notebook via **File → Download → Download .ipynb**. Inspect `stage1-results-<timestamp>.zip` downloaded by section 7 or retrieve it from `/content/travel-rag`. The archive contains separate GPU measurements and the three rebuilt index artifacts. Review the results before replacing any shared index. The VM and its model cache are temporary.
 

@@ -22,7 +22,9 @@ jobs:
                       'Agentic_RAG.ipynb', 'data/sources.csv', 'outputs/evaluation.csv']
           for item in required:
               assert Path(item).is_file(), item
-          nb = json.loads(Path('Agentic_RAG.ipynb').read_text())
+          notebooks = list(Path('.').rglob('*.ipynb'))
+          assert notebooks == [Path('Agentic_RAG.ipynb')], notebooks
+          nb = json.loads(notebooks[0].read_text())
           assert nb['nbformat'] == 4
           assert 'Adi B.' in ''.join(nb['cells'][0]['source'])
           for cell in nb['cells']:
